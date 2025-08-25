@@ -99,7 +99,47 @@ public class StudentRepo {
         e.printStackTrace();
     }
 }
+public static void deleteStudentByRollNo(int roll_no) {
+    String selectSQL = "SELECT * FROM STUDENTS WHERE roll_no = ?";
+    String insertDeletedSQL = "INSERT INTO DELETED_STUDENTS (roll_no, name, age, email_id, phone_no, branch_id, year_of_joining) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    String deleteSQL = "DELETE FROM STUDENTS WHERE roll_no = ?";
 
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement selectStmt = conn.prepareStatement(selectSQL);
+         PreparedStatement insertStmt = conn.prepareStatement(insertDeletedSQL);
+         PreparedStatement deleteStmt = conn.prepareStatement(deleteSQL)) {
+
+        // Step 1: Get student details before deleting
+        selectStmt.setInt(1, roll_no);
+        ResultSet rs = selectStmt.executeQuery();
+
+        if (!rs.next()) {
+            System.out.println("No student found with Roll No " + roll_no);
+            return;
+        }
+
+        // Step 2: Insert into DELETED_STUDENTS
+        insertStmt.setInt(1, rs.getInt("roll_no"));
+        insertStmt.setString(2, rs.getString("name"));
+        insertStmt.setInt(3, rs.getInt("age"));
+        insertStmt.setString(4, rs.getString("email_id"));
+        insertStmt.setString(5, rs.getString("phone_no"));
+        insertStmt.setInt(6, rs.getInt("branch_id"));
+        insertStmt.setInt(7, rs.getInt("year_of_joining"));
+        insertStmt.executeUpdate();
+
+        // Step 3: Delete from STUDENTS
+        deleteStmt.setInt(1, roll_no);
+        deleteStmt.executeUpdate();
+
+        System.out.println("Student with Roll No " + roll_no + " moved to DELETED_STUDENTS and deleted from STUDENTS.");
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+
+/* 
     public static void deleteStudentByRollNo(int roll_no) {
     String sql = "DELETE FROM STUDENTS WHERE ROLL_NO = ?";
 
@@ -120,6 +160,6 @@ public class StudentRepo {
         e.printStackTrace();
     }
 }
-
+*/
 
 }
