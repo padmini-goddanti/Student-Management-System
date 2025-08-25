@@ -109,16 +109,19 @@ public static void deleteStudentByRollNo(int roll_no) {
          PreparedStatement insertStmt = conn.prepareStatement(insertDeletedSQL);
          PreparedStatement deleteStmt = conn.prepareStatement(deleteSQL)) {
 
-        // Step 1: Get student details before deleting
+        
         selectStmt.setInt(1, roll_no);
         ResultSet rs = selectStmt.executeQuery();
 
         if (!rs.next()) {
+        if(isDeleted(roll_no)){
+            System.out.println("Student with "+roll_no+ " has already been deleted. ");
+        }
             System.out.println("No student found with Roll No " + roll_no);
             return;
         }
 
-        // Step 2: Insert into DELETED_STUDENTS
+        
         insertStmt.setInt(1, rs.getInt("roll_no"));
         insertStmt.setString(2, rs.getString("name"));
         insertStmt.setInt(3, rs.getInt("age"));
@@ -128,38 +131,36 @@ public static void deleteStudentByRollNo(int roll_no) {
         insertStmt.setInt(7, rs.getInt("year_of_joining"));
         insertStmt.executeUpdate();
 
-        // Step 3: Delete from STUDENTS
+       
         deleteStmt.setInt(1, roll_no);
         deleteStmt.executeUpdate();
 
-        System.out.println("Student with Roll No " + roll_no + " moved to DELETED_STUDENTS and deleted from STUDENTS.");
+        System.out.println("Student with Roll No " + roll_no + " deleted successfully.");
 
     } catch (Exception e) {
         e.printStackTrace();
     }
 }
-
-/* 
-    public static void deleteStudentByRollNo(int roll_no) {
-    String sql = "DELETE FROM STUDENTS WHERE ROLL_NO = ?";
+public static boolean isDeleted(int roll_no) {
+    String sql = "SELECT 1 FROM DELETED_STUDENTS WHERE roll_no = ?";
 
     try (Connection conn = DatabaseConnection.getConnection();
          PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
         pstmt.setInt(1, roll_no);
+        ResultSet rs = pstmt.executeQuery();
 
-        int rowsDeleted = pstmt.executeUpdate();
-
-        if (rowsDeleted > 0) {
-            System.out.println("Student with Roll No " + roll_no + " deleted successfully.");
-        } else {
-            System.out.println("No student found with Roll No " + roll_no);
+        // If at least one record is found → return true
+        if (rs.next()) {
+            return true;
         }
 
     } catch (Exception e) {
         e.printStackTrace();
     }
+
+    return false; 
 }
-*/
+
 
 }
